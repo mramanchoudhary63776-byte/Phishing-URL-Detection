@@ -4,84 +4,125 @@
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="This website is develop for identify the safety of url.">
-    <meta name="keywords" content="phishing url,phishing,cyber security,machine learning,classifier,python">
+    <meta name="description" content="Check whether a URL is likely to be safe or phishing.">
+    <meta name="keywords" content="phishing url, phishing, cyber security, machine learning, classifier, python">
     <meta name="author" content="VAIBHAV BICHAVE">
-
-    <!-- BootStrap -->
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css"
-        integrity="sha384-9aIt2nRpC12Uk9gS9baDl411NQApFmC26EwAOH8WgZl5MYYxFfc+NcPb1dKGj7Sk" crossorigin="anonymous">
-        
-    <link href="static/styles.css" rel="stylesheet">
-    <title>URL detection</title>
-    
+    <link href="{{ url_for('static', filename='styles.css') }}" rel="stylesheet">
+    <title>Phishing URL Detection</title>
 </head>
 
 <body>
-    
-<div class=" container">
-    <div class="row">
-        <div class="form col-md" id="form1">
-            <h2>PHISHING URL DETECTION</h2>
-    
-            <br>
-            <form action="/" method ="post">
-                <input type="text" class="form__input" name ='url' id="url" placeholder="Enter URL" required="" />
-                <label for="url" class="form__label">URL</label>
-                <button class="button" role="button" >Check here</button>
+    <main class="app-shell">
+        <section class="hero-panel" aria-labelledby="page-title">
+            <div class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 48 48" role="img">
+                    <path d="M24 4 39 10V22C39 32.2 32.5 41.2 24 44 15.5 41.2 9 32.2 9 22V10L24 4Z" />
+                    <path d="M18 24 22 28 31 18" />
+                </svg>
+            </div>
+            <p class="eyebrow">ML powered security check</p>
+            <h1 id="page-title">Phishing URL Detection</h1>
+            <p class="hero-copy">
+                Paste a web address and get a quick safety signal before you open it.
+            </p>
+
+            <form class="scan-form" action="/" method="post">
+                <label for="url">Website URL</label>
+                <div class="input-row">
+                    <input
+                        type="text"
+                        inputmode="url"
+                        class="form-input"
+                        name="url"
+                        id="url"
+                        placeholder="https://example.com"
+                        value="{{ url or '' }}"
+                        required
+                    >
+                    <button class="primary-button" type="submit">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7"></circle>
+                            <path d="m16.5 16.5 4 4"></path>
+                        </svg>
+                        Scan URL
+                    </button>
+                </div>
             </form>
-           
-    </div>
-    
-    <div class="col-md" id="form2">
-        
-        <br>
-        <h6 class = "right "><a href= {{ url }} target="_blank">{{ url }}</a></h6>
-           
-        <br>
-        <h3 id="prediction"></h3>
-        <button class="button2" id="button2" role="button" onclick="window.open('{{url}}')" target="_blank" >Still want to Continue</button>
-        <button class="button1" id="button1" role="button"  onclick="window.open('{{url}}')" target="_blank">Continue</button>
-    </div> 
-</div>
-<br>
-<p>©2021 VAIBHAV BICHAVE</p>
-</div>
+        </section>
 
-    <!-- JavaScript -->
-    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"
-        integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj"
-        crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js"
-        integrity="sha384-Q6E9RHvbIyZFJoft+2mJbHaEWldlvI9IOYy5n3zV9zzTtmI3UksdQRVvoxMfooAo"
-        crossorigin="anonymous"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.min.js"
-        integrity="sha384-OgVRvuATP1z7JjHLkuOU7Xw704+h835Lr+6QL9UvYjZE3Ipu6Tp75j7Bh/kR0JKI"
-        crossorigin="anonymous"></script>
+        <section class="result-panel" aria-live="polite">
+            <div class="result-header">
+                <p class="section-label">Scan Result</p>
+                <span class="status-pill" id="status-pill">Ready</span>
+            </div>
 
-    
+            <div class="score-meter" aria-hidden="true">
+                <span id="score-fill"></span>
+            </div>
+
+            <h2 id="prediction">Waiting for a URL</h2>
+            <p class="result-copy" id="result-copy">
+                The analyzer will show the confidence score and next action here after a scan.
+            </p>
+
+            {% if url %}
+            <div class="checked-url">
+                <span>Checked URL</span>
+                <a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ url }}</a>
+            </div>
+            {% else %}
+            <div class="checked-url muted">
+                <span>No URL checked yet</span>
+            </div>
+            {% endif %}
+
+            <a class="continue-button safe-action" id="safe-action" href="{{ url or '#' }}" target="_blank" rel="noopener noreferrer">
+                Continue to Site
+            </a>
+            <a class="continue-button danger-action" id="danger-action" href="{{ url or '#' }}" target="_blank" rel="noopener noreferrer">
+                Open Anyway
+            </a>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <span>2026 aman choudhary</span>
+    </footer>
+
     <script>
-        
-            let x = '{{xx}}';
-            let num = x*100;
-            if (0<=x && x<0.50){
-                num = 100-num;
+        const score = Number("{{ xx }}");
+        const hasResult = score >= 0 && score <= 1;
+        const prediction = document.getElementById("prediction");
+        const resultCopy = document.getElementById("result-copy");
+        const statusPill = document.getElementById("status-pill");
+        const scoreFill = document.getElementById("score-fill");
+        const safeAction = document.getElementById("safe-action");
+        const dangerAction = document.getElementById("danger-action");
+
+        safeAction.style.display = "none";
+        dangerAction.style.display = "none";
+
+        if (hasResult) {
+            const isSafe = score >= 0.5;
+            const confidence = isSafe ? score * 100 : (1 - score) * 100;
+            const confidenceLabel = confidence.toFixed(0);
+
+            document.body.dataset.result = isSafe ? "safe" : "danger";
+            statusPill.textContent = isSafe ? "Likely Safe" : "High Risk";
+            prediction.textContent = isSafe
+                ? `Website is ${confidenceLabel}% safe to use`
+                : `Website is ${confidenceLabel}% unsafe to use`;
+            resultCopy.textContent = isSafe
+                ? "The model did not find strong phishing signals for this URL."
+                : "The model found warning signs. Only continue if you fully trust this destination.";
+            scoreFill.style.width = `${confidenceLabel}%`;
+
+            if (isSafe) {
+                safeAction.style.display = "inline-flex";
+            } else {
+                dangerAction.style.display = "inline-flex";
             }
-            let txtx = num.toString();
-            if(x<=1 && x>=0.50){
-                var label = "Website is "+txtx +"% safe to use...";
-                document.getElementById("prediction").innerHTML = label;
-                document.getElementById("button1").style.display="block";
-            }
-            else if (0<=x && x<0.50){
-                var label = "Website is "+txtx +"% unsafe to use..."
-                document.getElementById("prediction").innerHTML = label ;
-                document.getElementById("button2").style.display="block";
-            }
-        
+        }
     </script>
-    
 </body>
-
 </html>
-
